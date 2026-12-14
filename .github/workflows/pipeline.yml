@@ -1,0 +1,42 @@
+name: Predictive Maintenance Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-prepare-train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Validate registered dataset
+        run: python src/validate_data.py --data data/engine_data.csv
+
+      - name: Prepare workflow artifacts
+        run: python src/prepare_data.py --data data/engine_data.csv --output-dir workflow_artifacts
+
+      - name: Train, tune, track, and save model
+        run: python src/train.py --train workflow_artifacts/train.csv --test workflow_artifacts/test.csv --model-dir models --tracking-db mlflow.db
+
+      - name: Commit updated model artifact
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/best_xgboost.joblib models/decision_threshold.json models/metrics.json
+          git diff --cached --quiet || git commit -m "Update trained model [skip ci]"
+          git push

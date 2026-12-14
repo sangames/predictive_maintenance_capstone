@@ -6,6 +6,4 @@ mlflow.db
 mlruns/
 workflow_artifacts/*.csv
 workflow_artifacts/*.json
-models/*.joblib
-models/*.json
 models/*_cv_results.csv
