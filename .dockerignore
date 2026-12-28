@@ -1,0 +1,8 @@
+.git
+.venv
+data
+mlflow.db
+mlruns
+workflow_artifacts
+*.ipynb
+**/__pycache__
